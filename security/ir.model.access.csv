@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_student_fees,Student Fees,model_student_fees,,1,1,1,1
+access_student_fees_line,Student Fees Line,model_student_fees_line,,1,1,1,1
+access_fee_payment,Fee Payment,model_fee_payment,,1,1,1,1
+access_fee_payment_register,Fee Payment Register,model_fee_payment_register,,1,0,0,0

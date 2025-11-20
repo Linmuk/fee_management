@@ -1,0 +1,88 @@
+/* Fee Management Ribbon Styles */
+
+.ribbon {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 1;
+    width: 150px;
+    height: 40px;
+    background: linear-gradient(135deg, rgba(0,0,0,.1) 0%, transparent 100%);
+    box-shadow: 0 2px 4px rgba(0,0,0,.1);
+}
+
+.ribbon.ribbon-top-right {
+    top: 20px;
+    right: 20px;
+    width: 200px;
+    height: 50px;
+}
+
+.ribbon-inner {
+    position: absolute;
+    top: 5px;
+    right: -40px;
+    width: 280px;
+    padding: 12px 0;
+    background-color: #27ae60;
+    color: white;
+    text-align: center;
+    font-weight: bold;
+    font-size: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
+    transform: rotate(45deg);
+    letter-spacing: 1px;
+}
+
+.ribbon-inner.bg-success {
+    background-color: #27ae60 !important;
+}
+
+.ribbon-inner.bg-info {
+    background-color: #3498db !important;
+}
+
+.ribbon-inner.bg-danger {
+    background-color: #e74c3c !important;
+}
+
+.ribbon-inner.bg-warning {
+    background-color: #f39c12 !important;
+}
+
+/* Ensure sheet has relative positioning for ribbon positioning */
+.o_form_sheet_bg {
+    position: relative;
+}
+
+/* Alternative simpler ribbon style */
+.ribbon-simple {
+    position: absolute;
+    top: 15px;
+    right: -5px;
+    padding: 10px 40px;
+    background-color: #27ae60;
+    color: white;
+    font-weight: bold;
+    text-transform: uppercase;
+    font-size: 12px;
+    box-shadow: 0 2px 4px rgba(0,0,0,.2);
+    transform: skew(-20deg);
+    z-index: 10;
+}
+
+.ribbon-simple.success {
+    background-color: #27ae60;
+}
+
+.ribbon-simple.info {
+    background-color: #3498db;
+}
+
+.ribbon-simple.danger {
+    background-color: #e74c3c;
+}
+
+.ribbon-simple.warning {
+    background-color: #f39c12;
+}

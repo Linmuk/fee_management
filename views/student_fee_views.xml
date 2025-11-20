@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ======================== -->
+    <!-- Student Fees Form View -->
+    <!-- ======================== -->
+    <record id="view_student_fees_form" model="ir.ui.view">
+        <field name="name">student.fees.form</field>
+        <field name="model">student.fees</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" string="Confirm" type="object" 
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_create_payment" string="Create Payment" type="object" 
+                            class="oe_highlight" invisible="state not in ['confirmed', 'partial', 'overdue'] or balance_amount &lt;= 0"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft" type="object" 
+                            class="btn btn-info" invisible="state == 'draft' or state in ['paid', 'partial']"/>
+                    <button name="action_cancel" string="Cancel" type="object" 
+                            class="btn btn-danger" invisible="state in ['paid', 'cancelled']"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,partial,paid"/>
+                </header>
+                <sheet>
+                    <!-- Ribbons for fee payment status -->
+                    <widget name="web_ribbon" title="FULLY PAID" bg_color="text-bg-success" invisible="state != 'paid'"/>
+                    <widget name="web_ribbon" title="PARTIALLY PAID" bg_color="text-bg-info" invisible="state != 'partial'"/>
+                    
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object" name="action_create_payment" 
+                                icon="fa-money" invisible="balance_amount &lt;= 0">
+                            <field string="Balance" name="balance_amount" widget="monetary"/>
+                        </button>
+                    </div>
+                    
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="student_id"/>
+                            <field name="student_name" readonly="1"/>
+                            <field name="registration_number" readonly="1"/>
+                            <field name="fee_date"/>
+                            <field name="due_date"/>
+                        </group>
+                        <group>
+                            <field name="school_id" readonly="1"/>
+                            <field name="current_class_id" readonly="1"/>
+                            <field name="is_new_student"/>
+                            <field name="tax_id" invisible="state != 'draft'"/>
+                        </group>
+                    </group>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <group>
+                                <group>
+                                    <field name="total_amount" widget="monetary"/>
+                                    <field name="tax_amount" widget="monetary" readonly="1" invisible="state != 'draft'"/>
+                                    <field name="total_with_tax" widget="monetary" readonly="1" invisible="state != 'draft'"/>
+                                    <field name="paid_amount" widget="monetary"/>
+                                    <field name="balance_amount" widget="monetary"/>
+                                </group>
+                            </group>
+                        </div>
+                        <div class="col-md-6">
+                            <!-- Outstanding Credits Section - Aligned Right Like Invoice -->
+                            <div class="row" invisible="balance_amount &lt;= 0">
+                                <div class="col-12 mb-3">
+                                    <strong>Outstanding credits</strong>
+                                </div>
+                            </div>
+                            <div class="row" invisible="balance_amount &lt;= 0">
+                                <div class="col-8 text-end">
+                                    <strong>Outstanding Balance:</strong>
+                                </div>
+                                <div class="col-4 text-end">
+                                    <strong><field name="balance_amount" widget="monetary" readonly="1" nolabel="1" class="float-end"/></strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <notebook>
+                        <page string="Fee Items" name="fee_items">
+                            <field name="fee_line_ids">
+                                <list editable="bottom">
+                                    <field name="product_template_id"/>
+                                    <field name="description" readonly="1"/>
+                                    <field name="quantity"/>
+                                    <field name="unit_price"/>
+                                    <field name="amount"/>
+                                    <field name="is_mandatory"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Payments" name="payments">
+                            <!-- Payment Summary Section -->
+                            <group invisible="not payment_ids">
+                                <group>
+                                    <field name="total_amount" widget="monetary" string="Total Fee Amount"/>
+                                    <field name="paid_amount" widget="monetary" string="Total Paid"/>
+                                </group>
+                                <group>
+                                    <field name="balance_amount" widget="monetary" string="Outstanding"/>
+                                    <field name="state" string="Fee Status" readonly="1"/>
+                                </group>
+                            </group>
+                            
+                            <!-- Payment History List -->
+                            <separator string="Payment History" invisible="not payment_ids"/>
+                            <field name="payment_ids" readonly="1" nolabel="1">
+                                <list>
+                                    <field name="name" string="Payment Ref"/>
+                                    <field name="payment_date"/>
+                                    <field name="amount" widget="monetary"/>
+                                    <field name="payment_method" string="Method"/>
+                                    <field name="reference" string="Transaction ID"/>
+                                    <field name="state" decoration-success="state in ['confirmed', 'paid']" 
+                                           decoration-info="state == 'partial'"
+                                           decoration-danger="state == 'cancelled'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ======================== -->
+    <!-- Student Fees List View -->
+    <!-- ======================== -->
+    <record id="view_student_fees_list" model="ir.ui.view">
+        <field name="name">student.fees.list</field>
+        <field name="model">student.fees</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="student_name"/>
+                <field name="registration_number"/>
+                <field name="school_id"/>
+                <field name="current_class_id"/>
+                <field name="fee_date"/>
+                <field name="due_date"/>
+                <field name="total_amount" widget="monetary"/>
+                <field name="paid_amount" widget="monetary"/>
+                <field name="balance_amount" widget="monetary"/>
+                <field name="state" decoration-success="state == 'paid'" 
+                       decoration-warning="state in ['confirmed', 'partial']"
+                       decoration-danger="state == 'overdue'"
+                       decoration-muted="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ======================== -->
+    <!-- Student Fees Search View -->
+    <!-- ======================== -->
+    <record id="view_student_fees_search" model="ir.ui.view">
+        <field name="name">student.fees.search</field>
+        <field name="model">student.fees</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="student_name"/>
+                <field name="registration_number"/>
+                <field name="school_id"/>
+                <field name="current_class_id"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Confirmed" name="confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter string="Partially Paid" name="partial" domain="[('state', '=', 'partial')]"/>
+                <filter string="Fully Paid" name="paid" domain="[('state', '=', 'paid')]"/>
+                <filter string="Overdue" name="overdue" domain="[('state', '=', 'overdue')]"/>
+                <separator/>
+                <filter string="Outstanding Balance" name="outstanding" domain="[('balance_amount', '&gt;', 0)]"/>
+                <separator/>
+                <filter string="Archived" name="archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Student" name="group_by_student" context="{'group_by': 'student_id'}"/>
+                    <filter string="School" name="group_by_school" context="{'group_by': 'school_id'}"/>
+                    <filter string="Class" name="group_by_class" context="{'group_by': 'current_class_id'}"/>
+                    <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
+                    <filter string="Fee Date" name="group_by_fee_date" context="{'group_by': 'fee_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ======================== -->
+    <!-- Fee Payment Form View -->
+    <!-- ======================== -->
+    <record id="view_fee_payment_form" model="ir.ui.view">
+        <field name="name">fee.payment.form</field>
+        <field name="model">fee.payment</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" string="Confirm Payment" type="object" 
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_cancel" string="Cancel Payment" type="object" 
+                            class="btn btn-danger" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
+                </header>
+                <sheet>
+                <widget name="web_ribbon" title="PAID" bg_color="text-bg-success" invisible="state != 'paid'"/>
+                <widget name="web_ribbon" title="PARTIAL" bg_color="text-bg-info" invisible="state != 'partial'"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="student_fees_id"/>
+                            <field name="student_id" readonly="1"/>
+                            <field name="amount" widget="monetary"/>
+                            <field name="payment_date"/>
+                        </group>
+                        <group>
+                            <field name="payment_method"/>
+                            <field name="reference"/>
+                            <field name="notes"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ======================== -->
+    <!-- Fee Payment List View -->
+    <!-- ======================== -->
+    <record id="view_fee_payment_list" model="ir.ui.view">
+        <field name="name">fee.payment.list</field>
+        <field name="model">fee.payment</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="student_id"/>
+                <field name="payment_date"/>
+                <field name="amount" widget="monetary"/>
+                <field name="payment_method"/>
+                <field name="reference"/>
+                <field name="state" decoration-success="state == 'confirmed'" 
+                       decoration-muted="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ======================== -->
+    <!-- Student Fees Action -->
+    <!-- ======================== -->
+    <record id="action_student_fees" model="ir.actions.act_window">
+        <field name="name">Student Fees</field>
+        <field name="res_model">student.fees</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_outstanding': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first student fee record!
+            </p>
+            <p>
+                Student fees are created by selecting a student.
+                The system will automatically populate the student's current academic details.
+            </p>
+        </field>
+    </record>
+
+    <!-- ======================== -->
+    <!-- Fee Payments Action -->
+    <!-- ======================== -->
+    <record id="action_fee_payment" model="ir.actions.act_window">
+        <field name="name">Fee Payments</field>
+        <field name="res_model">fee.payment</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

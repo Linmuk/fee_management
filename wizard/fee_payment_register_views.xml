@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Form view for fee.payment in wizard mode -->
+    <record id="view_fee_payment_form_wizard" model="ir.ui.view">
+        <field name="name">fee.payment.form.wizard</field>
+        <field name="model">fee.payment</field>
+        <field name="arch" type="xml">
+            <form string="Create Payment">
+                <group>
+                    <group name="info_group">
+                        <field name="student_fees_id" readonly="1"/>
+                        <field name="student_id" readonly="1"/>
+                    </group>
+                    <group name="payment_group">
+                        <field name="amount" widget="monetary"/>
+                        <field name="payment_date"/>
+                        <field name="payment_method"/>
+                        <field name="reference" placeholder="Transaction ID or check number"/>
+                    </group>
+                </group>
+                <group name="notes_group">
+                    <field name="notes" nolabel="1" placeholder="Add any payment notes..."/>
+                </group>
+                <footer>
+                    <button string="Confirm Payment" name="action_confirm" type="object" class="oe_highlight" data-hotkey="q"/>
+                    <button string="Discard" class="btn btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Quick payment form without wizard -->
+    <record id="view_fee_payment_form" model="ir.ui.view">
+        <field name="name">fee.payment.form</field>
+        <field name="model">fee.payment</field>
+        <field name="arch" type="xml">
+            <form string="Payment">
+                <header>
+                    <button string="Confirm" name="action_confirm" type="object" class="oe_highlight"/>
+                    <button string="Cancel" name="action_cancel" type="object"/>
+                    <field name="state" widget="statusbar" options="{'clickable': false}"/>
+                </header>
+                <group>
+                    <group name="info">
+                        <field name="name" readonly="1"/>
+                        <field name="student_fees_id" readonly="1"/>
+                        <field name="student_id" readonly="1"/>
+                    </group>
+                    <group name="payment_details">
+                        <field name="amount"/>
+                        <field name="payment_date"/>
+                        <field name="payment_method"/>
+                    </group>
+                </group>
+                <group>
+                    <field name="reference" placeholder="Transaction ID"/>
+                    <field name="account_payment_id" readonly="1"/>
+                </group>
+                <field name="notes" nolabel="1" placeholder="Add notes..."/>
+            </form>
+        </field>
+    </record>
+
+    <!-- List view -->
+    <record id="view_fee_payment_list" model="ir.ui.view">
+        <field name="name">fee.payment.list</field>
+        <field name="model">fee.payment</field>
+        <field name="arch" type="xml">
+            <list string="Payments">
+                <field name="name"/>
+                <field name="student_id"/>
+                <field name="amount" sum="Total Payments"/>
+                <field name="payment_date"/>
+                <field name="payment_method"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Fee Management Menu -->
+    <menuitem id="menu_fee_management" name="Fee Management" sequence="20"/>
+    
+    <menuitem id="menu_student_fees" 
+              name="Student Fees" 
+              parent="menu_fee_management" 
+              action="action_student_fees" 
+              sequence="10"/>
+              
+    <menuitem id="menu_fee_payments" 
+              name="Fee Payments" 
+              parent="menu_fee_management" 
+              action="action_fee_payment" 
+              sequence="20"/>
+</odoo>
